@@ -1,0 +1,30 @@
+# Dependencias de Node.js
+node_modules/
+*/node_modules/
+
+# Logs del sistema y npm
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Variables de entorno, secretos y credenciales
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+
+# Archivos de configuración de editores y sistemas operativos
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Directorios de pruebas y cobertura
+coverage/
+.nyc_output/

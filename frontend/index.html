@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Parking - Sistema Inteligente de Estacionamiento IoT</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-tech-navy">
+  <!-- Contenedor de notificaciones toast flotantes -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ENCABEZADO PRINCIPAL DE PANTALLA COMPLETA -->
+  <header class="navbar-header">
+    <div class="nav-brand">
+      <div class="brand-badge">
+        <span class="brand-p">P</span>
+      </div>
+      <div class="brand-info">
+        <div class="brand-title-row">
+          <h1>SMART PARKING</h1>
+          <span class="system-tag">v2.0 IoT</span>
+        </div>
+        <p class="brand-subtitle">Centro de Monitoreo y Control Inteligente de Estacionamiento (ESP32)</p>
+      </div>
+    </div>
+
+    <!-- Indicador central de modo de operación -->
+    <div class="nav-center">
+      <div class="mode-status-pill">
+        <span class="status-pulse-dot warning"></span>
+        <span class="mode-label">MODO SIMULACIÓN ACTIVO</span>
+      </div>
+    </div>
+
+    <!-- Indicadores de conexión y reloj del sistema -->
+    <div class="nav-telemetry">
+      <div class="telemetry-chip" id="socket-chip">
+        <span class="status-dot disconnected" id="socket-status-dot"></span>
+        <span class="chip-text" id="socket-status-text">Conectando...</span>
+      </div>
+
+      <div class="telemetry-chip hardware" id="esp32-chip">
+        <span class="status-dot simulated"></span>
+        <span class="chip-text">ESP32: Preparado</span>
+      </div>
+
+      <div class="nav-clock" id="nav-clock">
+        <span class="clock-time" id="clock-time">--:--:--</span>
+        <span class="clock-date" id="clock-date">--/--/----</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL FLUIDO Y EXPANSIVO -->
+  <div class="app-wrapper">
+    
+    <!-- 1. RESUMEN DE DISPONIBILIDAD (4 TARJETAS AMPLIAS) -->
+    <section class="metrics-summary-row" aria-label="Resumen de disponibilidad">
+      <!-- Total Plazas -->
+      <div class="summary-card card-total">
+        <div class="summary-card-inner">
+          <div class="card-meta">
+            <span class="card-caption">CAPACIDAD TOTAL</span>
+            <span class="card-value" id="count-total">4</span>
+            <span class="card-detail">Plazas monitoreadas</span>
+          </div>
+          <div class="card-visual-icon total-icon">🏢</div>
+        </div>
+        <div class="card-progress-track">
+          <div class="progress-bar-fill total-bar" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Plazas Libres -->
+      <div class="summary-card card-free">
+        <div class="summary-card-inner">
+          <div class="card-meta">
+            <span class="card-caption">PLAZAS LIBRES</span>
+            <span class="card-value color-free" id="count-free">--</span>
+            <span class="card-detail" id="count-free-pct">Disponibilidad para ingreso</span>
+          </div>
+          <div class="card-visual-icon free-icon">🟢</div>
+        </div>
+        <div class="card-progress-track">
+          <div class="progress-bar-fill free-bar" id="bar-free" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Plazas Ocupadas -->
+      <div class="summary-card card-occupied">
+        <div class="summary-card-inner">
+          <div class="card-meta">
+            <span class="card-caption">PLAZAS OCUPADAS</span>
+            <span class="card-value color-occupied" id="count-occupied">--</span>
+            <span class="card-detail" id="count-occupied-pct">Vehículos estacionados</span>
+          </div>
+          <div class="card-visual-icon occupied-icon">🚗</div>
+        </div>
+        <div class="card-progress-track">
+          <div class="progress-bar-fill occupied-bar" id="bar-occupied" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Plazas en Error -->
+      <div class="summary-card card-error">
+        <div class="summary-card-inner">
+          <div class="card-meta">
+            <span class="card-caption">FALLAS / DESCONOCIDO</span>
+            <span class="card-value color-error" id="count-error">0</span>
+            <span class="card-detail">No computa como libre</span>
+          </div>
+          <div class="card-visual-icon error-icon">⚠️</div>
+        </div>
+        <div class="card-progress-track">
+          <div class="progress-bar-fill error-bar" id="bar-error" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GRID PRINCIPAL: PLANO 2D + PANELES DE CONTROL -->
+    <div class="main-layout-grid">
+      
+      <!-- COLUMNA PRINCIPAL: PLANO 2D ARQUITECTÓNICO DEL ESTACIONAMIENTO -->
+      <main class="primary-visual-column">
+        <section class="panel-card parking-facility-panel" aria-label="Plano 2D del estacionamiento">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon">📐</span>
+              <div>
+                <h2>Plano 2D del Estacionamiento</h2>
+                <p class="panel-sub">Visualización en planta cenital con actualización instantánea por Socket.IO</p>
+              </div>
+            </div>
+            <div class="panel-status-tag live">
+              <span class="status-pulse-dot success"></span>
+              <span>TELEMETRÍA EN VIVO</span>
+            </div>
+          </div>
+
+          <!-- CONTENEDOR DEL ESTACIONAMIENTO (VISTA CENITAL COMPLETA) -->
+          <div class="facility-canvas">
+            
+            <!-- ZONA DE ACCESO VIAL Y BARRERA AUTOMATIZADA -->
+            <div class="entry-driveway-zone">
+              <div class="driveway-lanes">
+                <div class="driveway-lane in-lane">
+                  <span class="road-arrow">⬆</span>
+                  <span class="lane-title">CARRIL DE ENTRADA</span>
+                </div>
+                
+                <!-- BARRERA VEHICULAR EN EL PLANO 2D -->
+                <div class="interactive-barrier-gate" id="visual-barrier-box">
+                  <div class="gate-housing">
+                    <span class="gate-led closed" id="barrier-visual-led"></span>
+                    <span class="gate-sensor-icon">⚡</span>
+                  </div>
+                  <div class="gate-arm closed" id="barrier-visual-arm">
+                    <div class="arm-stripes"></div>
+                  </div>
+                  <div class="gate-status-pill" id="barrier-visual-caption">BARRERA CERRADA</div>
+                </div>
+
+                <div class="driveway-lane out-lane">
+                  <span class="road-arrow">⬇</span>
+                  <span class="lane-title">CARRIL DE SALIDA</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- CARRIL CENTRAL DE CIRCULACIÓN CON FLECHAS Y LÍNEA AMARILLA -->
+            <div class="circulation-street">
+              <div class="street-centerline"></div>
+              <div class="street-direction-marking left">
+                <span class="street-arrow">➔</span>
+                <span class="street-txt">CIRCULACIÓN INTERNA</span>
+              </div>
+              <div class="street-direction-marking right">
+                <span class="street-arrow">➔</span>
+                <span class="street-txt">ZONA DE MANIOBRA</span>
+              </div>
+            </div>
+
+            <!-- BAHÍAS DE ESTACIONAMIENTO: 4 PLAZAS P1, P2, P3, P4 -->
+            <div class="parking-bays-grid">
+              
+              <!-- BAHÍA P1 -->
+              <div class="parking-slot free" id="bay-P1" data-spot="P1">
+                <div class="slot-header">
+                  <span class="slot-identifier">P1</span>
+                  <span class="slot-badge free" id="badge-P1">LIBRE</span>
+                </div>
+                
+                <div class="slot-space">
+                  <!-- Coche P1 (Azul Deportivo) -->
+                  <div class="vehicle-topview" id="car-P1">
+                    <svg viewBox="0 0 120 220" class="vehicle-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="carGradP1" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#3b82f6"/>
+                          <stop offset="50%" stop-color="#1d4ed8"/>
+                          <stop offset="100%" stop-color="#1e3a8a"/>
+                        </linearGradient>
+                        <linearGradient id="glassGradP1" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#bae6fd"/>
+                          <stop offset="100%" stop-color="#38bdf8"/>
+                        </linearGradient>
+                      </defs>
+                      <!-- Sombra del vehículo -->
+                      <rect x="10" y="8" width="100" height="204" rx="28" fill="#000" opacity="0.4" />
+                      <!-- Carrocería principal -->
+                      <rect x="14" y="10" width="92" height="200" rx="24" fill="url(#carGradP1)" stroke="#60a5fa" stroke-width="2" />
+                      <!-- Parabrisas delantero -->
+                      <path d="M26 60 Q60 48 94 60 L88 90 Q60 84 32 90 Z" fill="url(#glassGradP1)" opacity="0.9" />
+                      <!-- Techo / Sunroof -->
+                      <rect x="30" y="96" width="60" height="54" rx="8" fill="#0f172a" stroke="#2563eb" stroke-width="1.5" />
+                      <!-- Luneta trasera -->
+                      <path d="M28 160 Q60 166 92 160 L88 178 Q60 182 32 178 Z" fill="url(#glassGradP1)" opacity="0.85" />
+                      <!-- Faros delanteros -->
+                      <polygon points="20,18 36,16 34,28 20,24" fill="#fef08a" />
+                      <polygon points="100,18 84,16 86,28 100,24" fill="#fef08a" />
+                      <!-- Faros traseros -->
+                      <rect x="22" y="200" width="18" height="6" rx="2" fill="#ef4444" />
+                      <rect x="80" y="200" width="18" height="6" rx="2" fill="#ef4444" />
+                      <!-- Espejos retrovisores -->
+                      <rect x="5" y="66" width="9" height="18" rx="4" fill="#1e40af" />
+                      <rect x="106" y="66" width="9" height="18" rx="4" fill="#1e40af" />
+                    </svg>
+                  </div>
+
+                  <!-- Marcador de plaza disponible -->
+                  <div class="empty-slot-guide" id="empty-P1">
+                    <div class="guide-circle">P1</div>
+                    <span class="guide-caption">DISPONIBLE</span>
+                  </div>
+
+                  <!-- Marcador de falla de sensor -->
+                  <div class="error-slot-overlay" id="error-P1">
+                    <span class="hazard-icon">⚠️</span>
+                    <span class="hazard-text">FALLA SENSOR</span>
+                    <span class="hazard-sub">No computa como libre</span>
+                  </div>
+                </div>
+
+                <div class="slot-footer">
+                  <div class="stay-clock-box">
+                    <span class="stay-label">Permanencia:</span>
+                    <span class="stay-time" id="stay-P1">--</span>
+                  </div>
+                  <button type="button" class="btn-slot-toggle" data-spot="P1" title="Alternar estado de P1">
+                    ⇄ Alternar
+                  </button>
+                </div>
+              </div>
+
+              <!-- BAHÍA P2 -->
+              <div class="parking-slot free" id="bay-P2" data-spot="P2">
+                <div class="slot-header">
+                  <span class="slot-identifier">P2</span>
+                  <span class="slot-badge free" id="badge-P2">LIBRE</span>
+                </div>
+                
+                <div class="slot-space">
+                  <!-- Coche P2 (Rojo Rubí) -->
+                  <div class="vehicle-topview" id="car-P2">
+                    <svg viewBox="0 0 120 220" class="vehicle-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="carGradP2" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#ef4444"/>
+                          <stop offset="50%" stop-color="#b91c1c"/>
+                          <stop offset="100%" stop-color="#7f1d1d"/>
+                        </linearGradient>
+                      </defs>
+                      <rect x="10" y="8" width="100" height="204" rx="28" fill="#000" opacity="0.4" />
+                      <rect x="14" y="10" width="92" height="200" rx="24" fill="url(#carGradP2)" stroke="#f87171" stroke-width="2" />
+                      <path d="M26 60 Q60 48 94 60 L88 90 Q60 84 32 90 Z" fill="#fed7aa" opacity="0.9" />
+                      <rect x="30" y="96" width="60" height="54" rx="8" fill="#0f172a" stroke="#dc2626" stroke-width="1.5" />
+                      <path d="M28 160 Q60 166 92 160 L88 178 Q60 182 32 178 Z" fill="#fed7aa" opacity="0.85" />
+                      <polygon points="20,18 36,16 34,28 20,24" fill="#fef08a" />
+                      <polygon points="100,18 84,16 86,28 100,24" fill="#fef08a" />
+                      <rect x="22" y="200" width="18" height="6" rx="2" fill="#ef4444" />
+                      <rect x="80" y="200" width="18" height="6" rx="2" fill="#ef4444" />
+                      <rect x="5" y="66" width="9" height="18" rx="4" fill="#991b1b" />
+                      <rect x="106" y="66" width="9" height="18" rx="4" fill="#991b1b" />
+                    </svg>
+                  </div>
+
+                  <div class="empty-slot-guide" id="empty-P2">
+                    <div class="guide-circle">P2</div>
+                    <span class="guide-caption">DISPONIBLE</span>
+                  </div>
+
+                  <div class="error-slot-overlay" id="error-P2">
+                    <span class="hazard-icon">⚠️</span>
+                    <span class="hazard-text">FALLA SENSOR</span>
+                    <span class="hazard-sub">No computa como libre</span>
+                  </div>
+                </div>
+
+                <div class="slot-footer">
+                  <div class="stay-clock-box">
+                    <span class="stay-label">Permanencia:</span>
+                    <span class="stay-time" id="stay-P2">--</span>
+                  </div>
+                  <button type="button" class="btn-slot-toggle" data-spot="P2" title="Alternar estado de P2">
+                    ⇄ Alternar
+                  </button>
+                </div>
+              </div>
+
+              <!-- BAHÍA P3 -->
+              <div class="parking-slot free" id="bay-P3" data-spot="P3">
+                <div class="slot-header">
+                  <span class="slot-identifier">P3</span>
+                  <span class="slot-badge free" id="badge-P3">LIBRE</span>
+                </div>
+                
+                <div class="slot-space">
+                  <!-- Coche P3 (Verde Esmeralda) -->
+                  <div class="vehicle-topview" id="car-P3">
+                    <svg viewBox="0 0 120 220" class="vehicle-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="carGradP3" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#10b981"/>
+                          <stop offset="50%" stop-color="#047857"/>
+                          <stop offset="100%" stop-color="#064e3b"/>
+                        </linearGradient>
+                      </defs>
+                      <rect x="10" y="8" width="100" height="204" rx="28" fill="#000" opacity="0.4" />
+                      <rect x="14" y="10" width="92" height="200" rx="24" fill="url(#carGradP3)" stroke="#34d399" stroke-width="2" />
+                      <path d="M26 60 Q60 48 94 60 L88 90 Q60 84 32 90 Z" fill="#a7f3d0" opacity="0.9" />
+                      <rect x="30" y="96" width="60" height="54" rx="8" fill="#0f172a" stroke="#059669" stroke-width="1.5" />
+                      <path d="M28 160 Q60 166 92 160 L88 178 Q60 182 32 178 Z" fill="#a7f3d0" opacity="0.85" />
+                      <polygon points="20,18 36,16 34,28 20,24" fill="#fef08a" />
+                      <polygon points="100,18 84,16 86,28 100,24" fill="#fef08a" />
+                      <rect x="22" y="200" width="18" height="6" rx="2" fill="#ef4444" />
+                      <rect x="80" y="200" width="18" height="6" rx="2" fill="#ef4444" />
+                      <rect x="5" y="66" width="9" height="18" rx="4" fill="#065f46" />
+                      <rect x="106" y="66" width="9" height="18" rx="4" fill="#065f46" />
+                    </svg>
+                  </div>
+
+                  <div class="empty-slot-guide" id="empty-P3">
+                    <div class="guide-circle">P3</div>
+                    <span class="guide-caption">DISPONIBLE</span>
+                  </div>
+
+                  <div class="error-slot-overlay" id="error-P3">
+                    <span class="hazard-icon">⚠️</span>
+                    <span class="hazard-text">FALLA SENSOR</span>
+                    <span class="hazard-sub">No computa como libre</span>
+                  </div>
+                </div>
+
+                <div class="slot-footer">
+                  <div class="stay-clock-box">
+                    <span class="stay-label">Permanencia:</span>
+                    <span class="stay-time" id="stay-P3">--</span>
+                  </div>
+                  <button type="button" class="btn-slot-toggle" data-spot="P3" title="Alternar estado de P3">
+                    ⇄ Alternar
+                  </button>
+                </div>
+              </div>
+
+              <!-- BAHÍA P4 -->
+              <div class="parking-slot free" id="bay-P4" data-spot="P4">
+                <div class="slot-header">
+                  <span class="slot-identifier">P4</span>
+                  <span class="slot-badge free" id="badge-P4">LIBRE</span>
+                </div>
+                
+                <div class="slot-space">
+                  <!-- Coche P4 (Gris Grafito / Titanio) -->
+                  <div class="vehicle-topview" id="car-P4">
+                    <svg viewBox="0 0 120 220" class="vehicle-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="carGradP4" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#64748b"/>
+                          <stop offset="50%" stop-color="#334155"/>
+                          <stop offset="100%" stop-color="#1e293b"/>
+                        </linearGradient>
+                      </defs>
+                      <rect x="10" y="8" width="100" height="204" rx="28" fill="#000" opacity="0.4" />
+                      <rect x="14" y="10" width="92" height="200" rx="24" fill="url(#carGradP4)" stroke="#94a3b8" stroke-width="2" />
+                      <path d="M26 60 Q60 48 94 60 L88 90 Q60 84 32 90 Z" fill="#e2e8f0" opacity="0.9" />
+                      <rect x="30" y="96" width="60" height="54" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                      <path d="M28 160 Q60 166 92 160 L88 178 Q60 182 32 178 Z" fill="#e2e8f0" opacity="0.85" />
+                      <polygon points="20,18 36,16 34,28 20,24" fill="#fef08a" />
+                      <polygon points="100,18 84,16 86,28 100,24" fill="#fef08a" />
+                      <rect x="22" y="200" width="18" height="6" rx="2" fill="#ef4444" />
+                      <rect x="80" y="200" width="18" height="6" rx="2" fill="#ef4444" />
+                      <rect x="5" y="66" width="9" height="18" rx="4" fill="#334155" />
+                      <rect x="106" y="66" width="9" height="18" rx="4" fill="#334155" />
+                    </svg>
+                  </div>
+
+                  <div class="empty-slot-guide" id="empty-P4">
+                    <div class="guide-circle">P4</div>
+                    <span class="guide-caption">DISPONIBLE</span>
+                  </div>
+
+                  <div class="error-slot-overlay" id="error-P4">
+                    <span class="hazard-icon">⚠️</span>
+                    <span class="hazard-text">FALLA SENSOR</span>
+                    <span class="hazard-sub">No computa como libre</span>
+                  </div>
+                </div>
+
+                <div class="slot-footer">
+                  <div class="stay-clock-box">
+                    <span class="stay-label">Permanencia:</span>
+                    <span class="stay-time" id="stay-P4">--</span>
+                  </div>
+                  <button type="button" class="btn-slot-toggle" data-spot="P4" title="Alternar estado de P4">
+                    ⇄ Alternar
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- COLUMNA LATERAL: CONTROL DE BARRERA & CONSOLA DE SIMULACIÓN -->
+      <aside class="sidebar-control-column">
+        
+        <!-- TARJETA: CONTROL DE BARRERA (PROTOCOLO 3 FASES) -->
+        <section class="panel-card barrier-panel" aria-label="Control de barrera">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon">🚧</span>
+              <div>
+                <h3>Control de Barrera</h3>
+                <p class="panel-sub">Gestión remota con protocolo de seguridad</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estado y Stepper de Fases -->
+          <div class="barrier-feedback-box">
+            <div class="feedback-row">
+              <span class="feedback-label">Estado Físico Confirmado:</span>
+              <span class="feedback-badge closed" id="barrier-physical-status">CERRADA</span>
+            </div>
+
+            <div class="feedback-row">
+              <span class="feedback-label">Fase del Comando:</span>
+              <span class="feedback-badge idle" id="barrier-process-status">EN ESPERA</span>
+            </div>
+
+            <!-- Stepper Visual de 3 Fases -->
+            <div class="protocol-stepper">
+              <div class="proto-step" id="step-1">
+                <div class="proto-circle">1</div>
+                <span class="proto-text">Orden Solicitada</span>
+              </div>
+              <div class="proto-divider" id="step-line-1"></div>
+              <div class="proto-step" id="step-2">
+                <div class="proto-circle">2</div>
+                <span class="proto-text">Enviada a ESP32</span>
+              </div>
+              <div class="proto-divider" id="step-line-2"></div>
+              <div class="proto-step" id="step-3">
+                <div class="proto-circle">3</div>
+                <span class="proto-text">Física Confirmada</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones de Acción de Barrera -->
+          <div class="barrier-button-pair">
+            <button type="button" class="btn-action-barrier btn-open" id="btn-open-barrier">
+              <span class="action-icon">🔓</span>
+              <span>Abrir Barrera</span>
+            </button>
+            <button type="button" class="btn-action-barrier btn-close" id="btn-close-barrier">
+              <span class="action-icon">🔒</span>
+              <span>Cerrar Barrera</span>
+            </button>
+          </div>
+
+          <!-- Módulo de Confirmación Física ESP32 (Sin Falsos Positivos) -->
+          <div class="hardware-notice-card">
+            <div class="notice-header">
+              <span class="notice-icon">📡</span>
+              <span class="notice-title">Confirmación de Hardware ESP32</span>
+            </div>
+            <p class="notice-text">
+              Para garantizar seguridad real, el sistema <strong>no asume</strong> confirmación física automática si el microcontrolador no está conectado.
+            </p>
+            <button type="button" class="btn-manual-confirm" id="btn-manual-barrier-confirm">
+              ⚡ Simular Confirmación Física del ESP32
+            </button>
+          </div>
+        </section>
+
+        <!-- TARJETA: CONSOLA DE SIMULACIÓN INTERACTIVA -->
+        <section class="panel-card simulation-panel" aria-label="Consola de simulación">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-icon">🎛️</span>
+              <div>
+                <h3>Consola de Simulación</h3>
+                <p class="panel-sub">Emula lecturas del microcontrolador ESP32</p>
+              </div>
+            </div>
+            <span class="badge-testbed">TESTBED</span>
+          </div>
+
+          <!-- Controles de cada plaza individual -->
+          <div class="sim-spot-table">
+            <div class="sim-row" data-spot="P1">
+              <span class="sim-label">Plaza P1</span>
+              <div class="sim-row-buttons">
+                <button type="button" class="btn-sim-toggle" data-spot="P1" data-action="toggle">⇄ Alternar</button>
+                <button type="button" class="btn-sim-fault" data-spot="P1" data-action="error">⚠️ Falla</button>
+              </div>
+            </div>
+
+            <div class="sim-row" data-spot="P2">
+              <span class="sim-label">Plaza P2</span>
+              <div class="sim-row-buttons">
+                <button type="button" class="btn-sim-toggle" data-spot="P2" data-action="toggle">⇄ Alternar</button>
+                <button type="button" class="btn-sim-fault" data-spot="P2" data-action="error">⚠️ Falla</button>
+              </div>
+            </div>
+
+            <div class="sim-row" data-spot="P3">
+              <span class="sim-label">Plaza P3</span>
+              <div class="sim-row-buttons">
+                <button type="button" class="btn-sim-toggle" data-spot="P3" data-action="toggle">⇄ Alternar</button>
+                <button type="button" class="btn-sim-fault" data-spot="P3" data-action="error">⚠️ Falla</button>
+              </div>
+            </div>
+
+            <div class="sim-row" data-spot="P4">
+              <span class="sim-label">Plaza P4</span>
+              <div class="sim-row-buttons">
+                <button type="button" class="btn-sim-toggle" data-spot="P4" data-action="toggle">⇄ Alternar</button>
+                <button type="button" class="btn-sim-fault" data-spot="P4" data-action="error">⚠️ Falla</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones de Escenarios Rápidos -->
+          <div class="preset-scenarios-box">
+            <span class="scenarios-heading">Escenarios Globales de Prueba:</span>
+            <div class="scenario-buttons-grid">
+              <button type="button" class="btn-preset" data-scenario="EMPTY">🟢 Todas Libres</button>
+              <button type="button" class="btn-preset" data-scenario="FULL">🔴 Todas Ocupadas</button>
+              <button type="button" class="btn-preset" data-scenario="SENSOR_FAULT">⚠️ Falla en P3</button>
+              <button type="button" class="btn-preset" data-scenario="TRAFFIC_BURST">📈 + Datos Tráfico</button>
+            </div>
+            
+            <button type="button" class="btn-reset-simulation" id="btn-reset-simulation">
+              🔄 Restablecer Simulación (Estado Inicial)
+            </button>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <!-- 3. SECCIÓN INFERIOR: MÉTRICAS, GRÁFICO 24H Y AUDITORÍA -->
+    <section class="analytics-row" aria-label="Métricas y estadísticas">
+      <div class="analytics-grid-expanded">
+        
+        <!-- Tarjeta 1: Tiempo Promedio -->
+        <div class="panel-card stat-metric-card">
+          <div class="stat-card-top">
+            <span class="stat-icon">⏱️</span>
+            <h4>Tiempo Promedio</h4>
+          </div>
+          <div class="stat-big-number" id="stat-avg-duration">0s</div>
+          <span class="stat-annotation" id="stat-avg-sub">Calculado de sesiones completadas</span>
+        </div>
+
+        <!-- Tarjeta 2: Sesiones Completadas -->
+        <div class="panel-card stat-metric-card">
+          <div class="stat-card-top">
+            <span class="stat-icon">🚗</span>
+            <h4>Sesiones Registradas</h4>
+          </div>
+          <div class="stat-big-number" id="stat-total-sessions">0</div>
+          <span class="stat-annotation">Vehículos ingresados y liberados</span>
+        </div>
+
+        <!-- Tarjeta 3: Horas Pico -->
+        <div class="panel-card stat-metric-card">
+          <div class="stat-card-top">
+            <span class="stat-icon">🔥</span>
+            <h4>Horas de Mayor Ocupación</h4>
+          </div>
+          <div class="peak-hours-wrapper" id="stat-peak-hours">
+            <span class="empty-peaks-text">Sin datos suficientes de tráfico</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4: Gráfico Canvas 24 Horas -->
+        <div class="panel-card chart-large-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Distribución de Ocupación por Hora (00:00 - 23:00)</h3>
+              <p class="panel-sub">Histograma en tiempo real de entradas de vehículos por hora del día</p>
+            </div>
+            <div class="chart-indicators">
+              <span class="legend-dot current"></span> <span class="legend-text">Hora Actual</span>
+              <span class="legend-dot normal"></span> <span class="legend-text">Entradas</span>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="hourly-occupancy-chart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TABLA DE AUDITORÍA Y HISTORIAL DE MOVIMIENTOS -->
+      <div class="panel-card activity-audit-card">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-icon">📋</span>
+            <div>
+              <h3>Historial de Movimientos Recientes</h3>
+              <p class="panel-sub">Registro cronológico de entradas, salidas y eventos de sensores</p>
+            </div>
+          </div>
+          <button type="button" class="btn-refresh-feed" id="btn-refresh-stats">🔄 Refrescar</button>
+        </div>
+
+        <div class="audit-table-wrapper">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>HORA</th>
+                <th>PLAZA</th>
+                <th>EVENTO</th>
+                <th>DURACIÓN</th>
+                <th>ORIGEN</th>
+              </tr>
+            </thead>
+            <tbody id="activity-log-body">
+              <tr>
+                <td colspan="5" class="table-placeholder">Esperando eventos de estacionamiento...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- PIE DE PÁGINA TECNOLÓGICO -->
+  <footer class="app-footer-bar">
+    <div class="footer-inner">
+      <p><strong>SMART PARKING</strong> &bull; Sistema Inteligente de Estacionamiento IoT (Node.js & ESP32)</p>
+      <div class="footer-meta">
+        <span class="footer-badge">Socket.IO En Vivo</span>
+        <span class="footer-badge">REST API Ready</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts: Socket.IO y Módulos JS -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/socket.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/statistics.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

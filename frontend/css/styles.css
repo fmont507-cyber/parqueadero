@@ -1,0 +1,1544 @@
+/* ==========================================================================
+   SMART PARKING - SISTEMA INTELIGENTE DE ESTACIONAMIENTO IoT
+   Hoja de Estilos Profesionales: Tech Dark Navy, Amplio, Balanceado y Responsive
+   ========================================================================== */
+
+:root {
+  /* Paleta cromática: Dark Navy Tecnológico */
+  --bg-app: #080c15;
+  --bg-surface: #0e1626;
+  --bg-card: #131d31;
+  --bg-card-hover: #192640;
+  --bg-input: #0b111e;
+  
+  /* Bordes y divisores */
+  --border-subtle: #1e2c47;
+  --border-card: #253759;
+  --border-highlight: #3b82f6;
+
+  /* Colores de estado vial */
+  --color-free: #10b981;
+  --color-free-soft: rgba(16, 185, 129, 0.12);
+  --color-free-glow: rgba(16, 185, 129, 0.35);
+
+  --color-occupied: #ef4444;
+  --color-occupied-soft: rgba(239, 68, 68, 0.12);
+  --color-occupied-glow: rgba(239, 68, 68, 0.35);
+
+  --color-error: #f59e0b;
+  --color-error-soft: rgba(245, 158, 11, 0.12);
+  --color-error-glow: rgba(245, 158, 11, 0.35);
+
+  /* Acentos de interfaz */
+  --accent-blue: #3b82f6;
+  --accent-cyan: #38bdf8;
+  --accent-purple: #8b5cf6;
+
+  /* Tipografía */
+  --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Colores de texto */
+  --text-white: #ffffff;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Componentes del estacionamiento */
+  --asphalt-dark: #090e1a;
+  --asphalt-lane: #0d1424;
+  --road-marking-yellow: #facc15;
+  --road-marking-white: #e2e8f0;
+
+  /* Sombras y curvaturas */
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.65);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reseteo Universal */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body.theme-tech-navy {
+  font-family: var(--font-main);
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   BARRA DE NAVEGACIÓN Y ENCABEZADO SUPERIOR
+   ========================================================================== */
+.navbar-header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.9rem 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  backdrop-filter: blur(12px);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brand-badge {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
+}
+
+.brand-p {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-family: var(--font-mono);
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.brand-title-row h1 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-white);
+}
+
+.system-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 4px;
+}
+
+.brand-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.nav-center {
+  display: flex;
+  align-items: center;
+}
+
+.mode-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 0.45rem 1rem;
+  border-radius: 30px;
+}
+
+.mode-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fbbf24;
+}
+
+.nav-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.telemetry-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 0.35rem 0.85rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.telemetry-chip.hardware {
+  border-color: rgba(56, 189, 248, 0.3);
+  color: var(--accent-cyan);
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.status-dot.connected {
+  background: var(--color-free);
+  box-shadow: 0 0 8px var(--color-free);
+}
+
+.status-dot.disconnected {
+  background: var(--color-occupied);
+  box-shadow: 0 0 8px var(--color-occupied);
+}
+
+.status-dot.simulated {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+.nav-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-mono);
+  border-left: 1px solid var(--border-subtle);
+  padding-left: 1rem;
+}
+
+.clock-time {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-white);
+}
+
+.clock-date {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* Indicadores de pulso animado */
+.status-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  position: relative;
+}
+
+.status-pulse-dot.warning {
+  background: var(--color-error);
+  box-shadow: 0 0 8px var(--color-error);
+}
+
+.status-pulse-dot.success {
+  background: var(--color-free);
+  box-shadow: 0 0 8px var(--color-free);
+}
+
+.status-pulse-dot::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0.6;
+  animation: pulse-ring 1.8s infinite;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ==========================================================================
+   CONTENEDOR PRINCIPAL FLUIDO (APP WRAPPER)
+   ========================================================================== */
+.app-wrapper {
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 1.75rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  flex: 1;
+}
+
+/* ==========================================================================
+   1. FILA DE RESUMEN DE DISPONIBILIDAD (4 TARJETAS AMPLIAS)
+   ========================================================================== */
+.metrics-summary-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+
+.summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.summary-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: var(--shadow-md);
+}
+
+.summary-card-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card-caption {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.card-value {
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  line-height: 1.1;
+  color: var(--text-white);
+}
+
+.card-value.color-free { color: var(--color-free); }
+.card-value.color-occupied { color: var(--color-occupied); }
+.card-value.color-error { color: var(--color-error); }
+
+.card-detail {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.card-visual-icon {
+  font-size: 2rem;
+  opacity: 0.85;
+}
+
+.card-progress-track {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+.total-bar { background: var(--accent-blue); }
+.free-bar { background: var(--color-free); box-shadow: 0 0 8px var(--color-free); }
+.occupied-bar { background: var(--color-occupied); box-shadow: 0 0 8px var(--color-occupied); }
+.error-bar { background: var(--color-error); }
+
+/* ==========================================================================
+   TARJETAS COMUNES (PANEL CARD)
+   ========================================================================== */
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 1.6rem;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.35rem;
+}
+
+.panel-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.panel-icon {
+  font-size: 1.4rem;
+}
+
+.panel-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-white);
+}
+
+.panel-header h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-white);
+}
+
+.panel-sub {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.panel-status-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--color-free);
+}
+
+/* ==========================================================================
+   2. GRID PRINCIPAL: PLANO 2D + CONTROLES
+   ========================================================================== */
+.main-layout-grid {
+  display: grid;
+  grid-template-columns: 2.1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* ==========================================================================
+   PLANO 2D DEL ESTACIONAMIENTO (ELEMENTO VISUAL PRINCIPAL)
+   ========================================================================== */
+.parking-facility-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.facility-canvas {
+  background: var(--asphalt-dark);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9);
+  position: relative;
+}
+
+/* Zona de Acceso y Barrera */
+.entry-driveway-zone {
+  background: var(--asphalt-lane);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.75rem;
+}
+
+.driveway-lanes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.driveway-lane {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.driveway-lane.in-lane .road-arrow {
+  color: var(--color-free);
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.driveway-lane.out-lane .road-arrow {
+  color: var(--accent-blue);
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.lane-title {
+  color: var(--road-marking-yellow);
+}
+
+/* Mecanismo Visual de la Barrera Automática */
+.interactive-barrier-gate {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: #060911;
+  border: 1px solid var(--border-subtle);
+  padding: 0.6rem 1.2rem;
+  border-radius: 30px;
+}
+
+.gate-housing {
+  width: 20px;
+  height: 32px;
+  background: #334155;
+  border: 1px solid #64748b;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: 2px 0;
+}
+
+.gate-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-occupied);
+  box-shadow: 0 0 10px var(--color-occupied);
+  transition: var(--transition);
+}
+
+.gate-led.open {
+  background: var(--color-free);
+  box-shadow: 0 0 12px var(--color-free);
+}
+
+.gate-led.moving {
+  background: var(--color-error);
+  box-shadow: 0 0 12px var(--color-error);
+  animation: gate-blink 0.5s infinite alternate;
+}
+
+@keyframes gate-blink {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+.gate-sensor-icon {
+  font-size: 0.65rem;
+  color: #facc15;
+}
+
+.gate-arm {
+  width: 120px;
+  height: 10px;
+  background: repeating-linear-gradient(
+    45deg,
+    #ef4444,
+    #ef4444 12px,
+    #ffffff 12px,
+    #ffffff 24px
+  );
+  border-radius: 4px;
+  transform-origin: left center;
+  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.gate-arm.closed { transform: rotate(0deg); }
+.gate-arm.opened { transform: rotate(-75deg); }
+.gate-arm.moving { transform: rotate(-35deg); opacity: 0.85; }
+
+.gate-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Carril Central de Circulación */
+.circulation-street {
+  background: #070b14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.street-centerline {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--road-marking-yellow),
+    var(--road-marking-yellow) 20px,
+    transparent 20px,
+    transparent 40px
+  );
+  transform: translateY(-50%);
+  opacity: 0.5;
+}
+
+.street-direction-marking {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  z-index: 1;
+}
+
+.street-arrow {
+  color: var(--accent-cyan);
+  font-size: 1rem;
+}
+
+/* Cuadrícula de Bahías (4 Plazas Amplias) */
+.parking-bays-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+
+/* Bahía Individual */
+.parking-slot {
+  background: rgba(14, 22, 38, 0.95);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 380px;
+  position: relative;
+  transition: var(--transition);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.65);
+}
+
+.parking-slot.free {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, rgba(14, 22, 38, 0.95) 100%);
+}
+
+.parking-slot.occupied {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.1) 0%, rgba(14, 22, 38, 0.95) 100%);
+}
+
+.parking-slot.error {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.05),
+    rgba(245, 158, 11, 0.05) 12px,
+    rgba(14, 22, 38, 0.92) 12px,
+    rgba(14, 22, 38, 0.92) 24px
+  );
+}
+
+.slot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.slot-identifier {
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-white);
+}
+
+.slot-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 5px;
+}
+
+.slot-badge.free {
+  color: var(--color-free);
+  background: var(--color-free-soft);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.slot-badge.occupied {
+  color: var(--color-occupied);
+  background: var(--color-occupied-soft);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.slot-badge.error {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* Espacio Central de la Plaza */
+.slot-space {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 0.5rem 0;
+}
+
+.vehicle-topview {
+  width: 110px;
+  height: 200px;
+  display: none;
+  animation: vehicleIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.8));
+}
+
+@keyframes vehicleIn {
+  from {
+    transform: translateY(-50px) scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.vehicle-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.empty-slot-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.guide-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px dashed rgba(16, 185, 129, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--color-free);
+}
+
+.guide-caption {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-free);
+}
+
+.error-slot-overlay {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.hazard-icon {
+  font-size: 2.2rem;
+  animation: pulse-ring 1.5s infinite;
+}
+
+.hazard-text {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-error);
+}
+
+.hazard-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* Control de visibilidad por estado */
+.parking-slot.occupied .vehicle-topview { display: block; }
+.parking-slot.occupied .empty-slot-guide { display: none; }
+.parking-slot.occupied .error-slot-overlay { display: none; }
+
+.parking-slot.free .vehicle-topview { display: none; }
+.parking-slot.free .empty-slot-guide { display: flex; }
+.parking-slot.free .error-slot-overlay { display: none; }
+
+.parking-slot.error .vehicle-topview { display: none; }
+.parking-slot.error .empty-slot-guide { display: none; }
+.parking-slot.error .error-slot-overlay { display: flex; }
+
+.slot-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.65rem;
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stay-clock-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.stay-label {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.stay-time {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-white);
+}
+
+.btn-slot-toggle {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-slot-toggle:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-blue);
+  color: var(--text-white);
+}
+
+/* ==========================================================================
+   COLUMNA LATERAL (BARRERA Y CONSOLA DE SIMULACIÓN)
+   ========================================================================== */
+.sidebar-control-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Control de Barrera */
+.barrier-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.barrier-feedback-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.feedback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+}
+
+.feedback-label {
+  color: var(--text-secondary);
+}
+
+.feedback-badge {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 5px;
+}
+
+.feedback-badge.closed {
+  color: var(--color-occupied);
+  background: var(--color-occupied-soft);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.feedback-badge.opened {
+  color: var(--color-free);
+  background: var(--color-free-soft);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.feedback-badge.moving {
+  color: var(--color-error);
+  background: var(--color-error-soft);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.feedback-badge.idle {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Stepper Visual de 3 Fases */
+.protocol-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.65rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.proto-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.proto-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 2px solid var(--border-subtle);
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+
+.proto-step.active .proto-circle {
+  border-color: var(--accent-blue);
+  color: #ffffff;
+  background: rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+}
+
+.proto-step.confirmed .proto-circle {
+  border-color: var(--color-free);
+  color: #ffffff;
+  background: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+.proto-text {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.proto-divider {
+  height: 2px;
+  flex: 0.6;
+  background: var(--border-subtle);
+  margin-bottom: 1.1rem;
+  transition: var(--transition);
+}
+
+.proto-divider.active {
+  background: var(--accent-blue);
+}
+
+.barrier-button-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.btn-action-barrier {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  border: none;
+  transition: var(--transition);
+  outline: none;
+}
+
+.btn-action-barrier:active {
+  transform: scale(0.97);
+}
+
+.btn-open {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.btn-open:hover {
+  background: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+}
+
+.btn-close {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+.btn-close:hover {
+  background: rgba(239, 68, 68, 0.3);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+}
+
+.btn-action-barrier:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.hardware-notice-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.notice-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.notice-icon { font-size: 0.95rem; }
+.notice-title { font-size: 0.78rem; font-weight: 700; color: var(--accent-cyan); }
+.notice-text { font-size: 0.72rem; color: var(--text-secondary); line-height: 1.4; }
+
+.btn-manual-confirm {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: var(--accent-cyan);
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 0.25rem;
+}
+
+.btn-manual-confirm:hover {
+  background: rgba(56, 189, 248, 0.28);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   CONSOLA DE SIMULACIÓN
+   ========================================================================= */
+.simulation-panel {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.badge-testbed {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+
+.sim-spot-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1.15rem;
+}
+
+.sim-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.9rem;
+}
+
+.sim-label {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--text-white);
+}
+
+.sim-row-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-sim-toggle {
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  color: #93c5fd;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-sim-toggle:hover {
+  background: rgba(59, 130, 246, 0.3);
+  color: #ffffff;
+}
+
+.btn-sim-fault {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fde047;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-sim-fault:hover {
+  background: rgba(245, 158, 11, 0.3);
+  color: #ffffff;
+}
+
+.preset-scenarios-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
+}
+
+.scenarios-heading {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.scenario-buttons-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.btn-preset {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+}
+
+.btn-preset:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-blue);
+  color: var(--text-white);
+}
+
+.btn-reset-simulation {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  padding: 0.65rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 0.35rem;
+}
+
+.btn-reset-simulation:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   3. SECCIÓN INFERIOR: ANÁLISIS, ESTADÍSTICAS Y AUDITORÍA
+   ========================================================================== */
+.analytics-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.analytics-grid-expanded {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr 2fr;
+  gap: 1.25rem;
+}
+
+.stat-metric-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.stat-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.stat-icon { font-size: 1.25rem; }
+.stat-card-top h4 { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
+
+.stat-big-number {
+  font-size: 2.2rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+}
+
+.stat-annotation {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.peak-hours-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.peak-badge-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  border-radius: 4px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+}
+
+.peak-count {
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.empty-peaks-text {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Gráfico Canvas */
+.chart-large-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-indicators {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.legend-dot.current { background: var(--accent-cyan); }
+.legend-dot.normal { background: var(--accent-blue); }
+
+.canvas-wrapper {
+  width: 100%;
+  height: 180px;
+  position: relative;
+}
+
+#hourly-occupancy-chart {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Tabla de Auditoría */
+.activity-audit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.btn-refresh-feed {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 0.35rem 0.75rem;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-refresh-feed:hover {
+  background: var(--bg-card-hover);
+  color: #ffffff;
+}
+
+.audit-table-wrapper {
+  overflow-x: auto;
+}
+
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.audit-table th {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.audit-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-primary);
+}
+
+.table-placeholder {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 2rem !important;
+}
+
+.event-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.event-badge.entry {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.event-badge.exit {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+}
+
+.event-badge.error {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+/* ==========================================================================
+   PIE DE PÁGINA
+   ========================================================================== */
+.app-footer-bar {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 1.25rem 2.5rem;
+  margin-top: auto;
+}
+
+.footer-inner {
+  max-width: 1680px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.footer-meta {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.footer-badge {
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.1);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+   NOTIFICACIONES TOAST
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.toast {
+  background: #0f172a;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1.4rem;
+  color: var(--text-white);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  animation: toastSlideIn 0.28s ease;
+  pointer-events: auto;
+}
+
+.toast.success { border-left: 4px solid var(--color-free); }
+.toast.danger { border-left: 4px solid var(--color-occupied); }
+.toast.warning { border-left: 4px solid var(--color-error); }
+.toast.info { border-left: 4px solid var(--accent-blue); }
+
+@keyframes toastSlideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ==========================================================================
+   ADAPTABILIDAD RESPONSIVE (MEDIA QUERIES)
+   ========================================================================== */
+@media (max-width: 1366px) {
+  .app-wrapper {
+    padding: 1.25rem 1.5rem;
+  }
+  .main-layout-grid {
+    grid-template-columns: 1.8fr 1fr;
+  }
+  .analytics-grid-expanded {
+    grid-template-columns: 1fr 1fr;
+  }
+  .chart-large-panel {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 1024px) {
+  .navbar-header {
+    padding: 0.9rem 1.5rem;
+  }
+  .metrics-summary-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .main-layout-grid {
+    grid-template-columns: 1fr;
+  }
+  .parking-bays-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .navbar-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .nav-telemetry {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .metrics-summary-row {
+    grid-template-columns: 1fr;
+  }
+  .parking-bays-grid {
+    grid-template-columns: 1fr;
+  }
+  .analytics-grid-expanded {
+    grid-template-columns: 1fr;
+  }
+  .chart-large-panel {
+    grid-column: span 1;
+  }
+  .barrier-button-pair {
+    grid-template-columns: 1fr;
+  }
+}
